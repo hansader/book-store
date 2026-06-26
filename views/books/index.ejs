@@ -1,0 +1,106 @@
+<%- include('../partials/header') %>
+
+<div class="page-hero">
+  <div class="hero-text">
+    <h1 class="hero-title">Book Collection</h1>
+    <p class="hero-sub">Manage your bookstore inventory with ease</p>
+  </div>
+  <a href="/books/new" class="btn btn-primary btn-lg">+ Add New Book</a>
+</div>
+
+<!-- Stats Bar -->
+<div class="stats-bar">
+  <div class="stat-card">
+    <span class="stat-num"><%= totalBooks %></span>
+    <span class="stat-label">Total Books</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-num">₹<%= totalInventoryValue.toLocaleString('en-IN') %></span>
+    <span class="stat-label">Inventory Value</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-num"><%= books.reduce((s, b) => s + b.quantity, 0) %></span>
+    <span class="stat-label">Total Units</span>
+  </div>
+</div>
+
+<!-- Success Toast -->
+<% if (success) { %>
+<div class="toast toast-success" id="successToast">
+  <span>✅ <%= success %></span>
+  <button onclick="this.parentElement.remove()">✕</button>
+</div>
+<% } %>
+
+<!-- Filters -->
+<div class="filters-bar">
+  <form method="GET" action="/books" class="filters-form">
+    <input
+      type="text"
+      name="search"
+      placeholder="Search by title or author..."
+      value="<%= currentSearch %>"
+      class="input-field search-input"
+    />
+    <select name="category" class="input-field select-field">
+      <% categories.forEach(cat => { %>
+        <option value="<%= cat %>" <%= currentCategory === cat ? 'selected' : '' %>><%= cat %></option>
+      <% }) %>
+    </select>
+    <select name="sort" class="input-field select-field">
+      <option value="" <%= !currentSort ? 'selected' : '' %>>Newest First</option>
+      <option value="title" <%= currentSort === 'title' ? 'selected' : '' %>>Title A–Z</option>
+      <option value="price_asc" <%= currentSort === 'price_asc' ? 'selected' : '' %>>Price: Low–High</option>
+      <option value="price_desc" <%= currentSort === 'price_desc' ? 'selected' : '' %>>Price: High–Low</option>
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <a href="/books" class="btn btn-ghost">Clear</a>
+  </form>
+</div>
+
+<!-- Book Grid -->
+<% if (books.length === 0) { %>
+<div class="empty-state">
+  <div class="empty-icon">📖</div>
+  <h2>No books found</h2>
+  <p>Try adjusting your search or <a href="/books/new">add a new book</a>.</p>
+</div>
+<% } else { %>
+<div class="books-grid">
+  <% books.forEach(book => { %>
+  <div class="book-card">
+    <a href="/books/<%= book._id %>" class="book-cover-link">
+      <div class="book-cover">
+        <% if (book.image) { %>
+          <img src="/uploads/<%= book.image %>" alt="<%= book.title %>" class="cover-img" />
+        <% } else { %>
+          <div class="cover-placeholder">
+            <span class="cover-emoji">📚</span>
+            <span class="cover-no-img">No Image</span>
+          </div>
+        <% } %>
+        <span class="category-badge"><%= book.category %></span>
+      </div>
+    </a>
+    <div class="book-info">
+      <h3 class="book-title"><a href="/books/<%= book._id %>"><%= book.title %></a></h3>
+      <p class="book-author">by <%= book.author %></p>
+      <div class="book-meta">
+        <span class="price">₹<%= book.price.toLocaleString('en-IN') %></span>
+        <span class="qty <%= book.quantity === 0 ? 'qty-out' : book.quantity < 5 ? 'qty-low' : 'qty-ok' %>">
+          <%= book.quantity === 0 ? 'Out of Stock' : `${book.quantity} in stock` %>
+        </span>
+      </div>
+      <div class="book-actions">
+        <a href="/books/<%= book._id %>/edit" class="btn btn-secondary btn-xs">✏️ Edit</a>
+        <form method="POST" action="/books/<%= book._id %>?_method=DELETE" class="inline-form" onsubmit="return confirmDelete('<%= book.title %>')">
+          <button type="submit" class="btn btn-danger btn-xs">🗑️ Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <% }) %>
+</div>
+<% } %>
+
+<%- include('../partials/footer') %>

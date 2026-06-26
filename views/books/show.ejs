@@ -1,0 +1,63 @@
+<%- include('../partials/header') %>
+
+<div class="detail-page">
+  <div class="detail-header">
+    <a href="/books" class="back-link">← Back to Books</a>
+  </div>
+
+  <div class="detail-card">
+    <div class="detail-cover">
+      <% if (book.image) { %>
+        <img src="/uploads/<%= book.image %>" alt="<%= book.title %>" class="detail-img" />
+      <% } else { %>
+        <div class="detail-cover-placeholder">
+          <span style="font-size: 5rem;">📚</span>
+          <p>No Cover Image</p>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="detail-info">
+      <span class="category-badge category-badge-lg"><%= book.category %></span>
+      <h1 class="detail-title"><%= book.title %></h1>
+      <p class="detail-author">by <strong><%= book.author %></strong></p>
+
+      <div class="detail-meta-grid">
+        <div class="detail-meta-item">
+          <span class="meta-label">Price</span>
+          <span class="meta-value price-lg">₹<%= book.price.toLocaleString('en-IN') %></span>
+        </div>
+        <div class="detail-meta-item">
+          <span class="meta-label">In Stock</span>
+          <span class="meta-value qty-<%= book.quantity === 0 ? 'out' : book.quantity < 5 ? 'low' : 'ok' %>">
+            <%= book.quantity %> units
+          </span>
+        </div>
+        <div class="detail-meta-item">
+          <span class="meta-label">Added On</span>
+          <span class="meta-value"><%= new Date(book.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) %></span>
+        </div>
+        <div class="detail-meta-item">
+          <span class="meta-label">Last Updated</span>
+          <span class="meta-value"><%= new Date(book.updatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) %></span>
+        </div>
+      </div>
+
+      <% if (book.description) { %>
+      <div class="detail-description">
+        <h3 class="desc-heading">About this Book</h3>
+        <p><%= book.description %></p>
+      </div>
+      <% } %>
+
+      <div class="detail-actions">
+        <a href="/books/<%= book._id %>/edit" class="btn btn-secondary btn-lg">✏️ Edit Book</a>
+        <form method="POST" action="/books/<%= book._id %>?_method=DELETE" onsubmit="return confirmDelete('<%= book.title %>')">
+          <button type="submit" class="btn btn-danger btn-lg">🗑️ Delete Book</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

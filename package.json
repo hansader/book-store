@@ -1,0 +1,22 @@
+{
+  "name": "bookstore-management-system",
+  "version": "1.0.0",
+  "description": "Book Store Management System using Node.js, Express, MongoDB, EJS, and Multer",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.22.2",
+    "method-override": "^3.0.0",
+    "mongodb": "^7.4.0",
+    "mongoose": "^7.6.3",
+    "mongos": "^0.0.0",
+    "multer": "^1.4.5-lts.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
